@@ -1,0 +1,100 @@
+type: object
+properties:
+  found:
+    type: integer
+    example: 1
+  hits:
+    type: array
+    items:
+      type: object
+      properties:
+        document:
+          type: object
+          properties:
+            schema:
+              type: string
+              enum:
+                - Person
+                - Company
+            name:
+              type: string
+            phone:
+              type: string
+              nullable: true
+            address:
+              type: string
+              nullable: true
+            email:
+              type: string
+              nullable: true
+            country:
+              type: string
+              nullable: true
+            city:
+              type: string
+              nullable: true
+            state:
+              type: string
+              nullable: true
+            dob:
+              type: string
+              nullable: true
+        highlight:
+          type: object
+          properties:
+            name:
+              type: object
+              properties:
+                matched_tokens:
+                  type: array
+                  items:
+                    type: string
+                snippet:
+                  type: string
+        highlights:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              matched_tokens:
+                type: array
+                items:
+                  type: string
+              snippet:
+                type: string
+        text_match:
+          type: integer
+        text_match_info:
+          type: object
+          properties:
+            best_field_score:
+              type: string
+            best_field_weight:
+              type: integer
+            fields_matched:
+              type: integer
+            score:
+              type: string
+            tokens_matched:
+              type: integer
+        confidence:
+          type: integer
+  out_of:
+    type: integer
+  page:
+    type: integer
+  request_params:
+    type: object
+    properties:
+      collection_name:
+        type: string
+      per_page:
+        type: integer
+      q:
+        type: string
+  search_cutoff:
+    type: boolean
+  search_time_ms:
+    type: integer

@@ -1,0 +1,247 @@
+type: object
+description: >
+  Scores a transaction for one primary customer. Use
+  `POST /v1/transactions/:id/actions` for follow-up actions and multi-customer
+  events such as a transfer between two customers.
+properties:
+  ip:
+    type: string
+    example: "8.8.8.8"
+    description: "The ip address of customer that you could detect"
+  actionType:
+    $ref: "#/components/schemas/transactionActionType"
+  actionName:
+    type: string
+    example: "purchase"
+    description: "you can name it. this is used for fraud experts to align with your internal system"
+    maxLength: 100
+  label:
+    type: string
+    example: "test"
+    description: "A label used on your end"
+    maxLength: 100
+  transactionId:
+    type: string
+    example: "Test123123"
+    description: >
+      Transaction id on your end. Re-sending the same id evaluates the
+      transaction again without double-counting it in velocity history.
+  affiliateId:
+    type: string
+    example: "1233445"
+    description: "if you have affiliate id"
+  session:
+    type: string
+    example: ""
+    description: "if you need device fingerprint, check javascript sdk integration page"
+  paymentMode:
+    type: string
+    example: "credit_card"
+  paymentProvider:
+    type: string
+    example: "stripe"
+  transactionType:
+    $ref: "#/components/schemas/transactionType"
+  transactionAmount:
+    type: number
+    example: 1000.33
+    description: double format
+  transactionCurrency:
+    type: string
+    example: "USD"
+    description: "ISO 4217 format currency code"
+  cryptoCurrencyPair:
+    type: string
+    example: "BTCETH"
+    description: "Crypto currency pair, with base currency first, e.g. BTCETH"
+  merchant:
+    type: object
+    description: >
+      Merchant details. When provided, merchant rules and merchant velocity
+      checks are evaluated together with the customer side.
+    properties:
+      id:
+        type: string
+        example: "12345"
+      name:
+        type: string
+        example: "test merchant"
+      category:
+        type: string
+        example: "test category"
+  merchantId:
+    type: string
+    description: "Flat alias for merchant.id (accepted for backward compatibility)"
+  merchantName:
+    type: string
+    description: "Flat alias for merchant.name"
+  merchantCategory:
+    type: string
+    description: "Flat alias for merchant.category"
+  detailsUrl:
+    type: string
+    example: "https://example.com/order/cart-1"
+    description: "this could be order/transfer/cart url on your end "
+  items:
+    type: array
+    items:
+      type: object
+      properties:
+        itemId:
+          type: string
+          example: "item1"
+          description: "item id on your end"
+        name:
+          type: string
+          example: "item1"
+        price:
+          type: number
+          example: "10.00"
+        quantity:
+          type: number
+          example: "1"
+        sku:
+          type: string
+          example: "item1"
+          description: "sku on your end"
+        url:
+          type: string
+          example: "https://example.com/item1"
+          description: "item url on your end"
+  card:
+    type: object
+    properties:
+      bin:
+        type: string
+        example: "420864"
+      expMonth:
+        type: string
+        example: "12"
+      expYear:
+        type: string
+        example: "2025"
+      cardLast4:
+        type: string
+        example: "1111"
+      cardHash:
+        type: string
+        example: "card-hash123123123"
+      cardHolderName:
+        type: string
+        example: "John Doe"
+  customer:
+    type: object
+    description: Primary customer being scored. The API evaluates one primary customer per scoring request.
+    required:
+      - id
+    properties:
+      id:
+        type: string
+        example: "12345"
+        description: "customer id on your end"
+      name:
+        type: string
+        example: "John Doe"
+      email:
+        type: string
+        example: "john@microsoft.com"
+      passwordHash:
+        type: string
+        example: "password-hash"
+        description: "we need to compare hashes for ATO"
+      firstName:
+        type: string
+        example: "John"
+      lastName:
+        type: string
+        example: "Doe"
+      birthDate:
+        type: string
+        example: "1990-01-01"
+        description: "YYYY-MM-DD format"
+      nationality:
+        type: string
+        example: "GB"
+        description: "ISO 3166 Alpha2 country code"
+      created:
+        type: string
+        example: "2022-01-01"
+      category:
+        type: string
+        example: "test category"
+      bankAccount:
+        type: string
+        example: "bank-account"
+      bankName:
+        type: string
+        example: "bank-name"
+      phone:
+        type: string
+        example: "+1408XXXXXXX"
+        description: "start with country code including + (plus)"
+  billing:
+    type: object
+    properties:
+      country:
+        type: string
+        example: "US"
+      countryCode:
+        type: string
+        example: "US"
+      city:
+        type: string
+        example: "New York"
+      region:
+        type: string
+        example: "NY"
+      zip:
+        type: string
+        example: "10001"
+      street:
+        type: string
+        example: "123 Main St"
+      street2:
+        type: string
+        example: "Apt 101"
+      phone:
+        type: string
+        example: "123-456-7890"
+  shipping:
+    type: object
+    properties:
+      country:
+        type: string
+        example: "US"
+      countryCode:
+        type: string
+        example: "US"
+      city:
+        type: string
+        example: "New York"
+      region:
+        type: string
+        example: "NY"
+      zip:
+        type: string
+        example: "10001"
+      street:
+        type: string
+        example: "123 Main St"
+      street2:
+        type: string
+        example: "Apt 101"
+      phone:
+        type: string
+        example: "123-456-7890"
+
+  dry_run:
+    type: boolean
+    default: false
+    description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+required:
+  - ip
+  - customer
+  - transactionType
+  - transactionId
+  - transactionAmount
+  - transactionCurrency

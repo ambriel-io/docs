@@ -1,0 +1,18 @@
+type: object
+properties:
+  errors:
+    type: array
+    items:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "The field must be a valid value"
+        rule:
+          type: string
+          example: "ruleName"
+        field:
+          type: string
+          example: "phone"
+required:
+  - errors

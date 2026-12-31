@@ -1,0 +1,67 @@
+type: object
+properties:
+  id:
+    type: number
+    description: Assessment identifier
+  assesment:
+    type: object
+    description: Rule evaluation result object (note the API field spelling "assesment")
+    properties:
+      appliedRules:
+        type: array
+        description: Active policies whose conditions triggered and contributed to the strategy
+        items:
+          $ref: "#/components/schemas/Rule"
+      checkedRules:
+        type: array
+        description: All active policies evaluated during the assessment, triggered or not
+        items:
+          $ref: "#/components/schemas/Rule"
+      score:
+        type: number
+        description: Final strategy score (points or normalized percentage)
+      level:
+        type: string
+        description: Stored risk level — low, medium, high, severe, critical; Cumulative can also store very low below its lowest band
+      strategy:
+        type: string
+        description: Scoring strategy used
+        enum:
+          - SUM_OF_RISK_SCORES
+          - NORMALIZED_SCORE
+          - MAX_RISK_WINS
+      thresholdMin:
+        type: number
+        description: Smallest minimum across configured threshold bands
+      thresholdMax:
+        type: number
+        description: Largest maximum across configured threshold bands
+  evaluatedData:
+    type: object
+    description: Snapshot used by policies — compact company data, screened officers and UBOs, screening counts, company sanctions, financial snapshot and registry footprint counts
+    additionalProperties: true
+  parameters:
+    type: object
+    description: Evaluation parameters echoed back (including strategy, forceReportGenerate and any reserved fields supplied)
+    additionalProperties: true
+  score:
+    type: number
+    description: Same score as assesment.score
+  strategy:
+    type: string
+    description: Same strategy as assesment.strategy
+  level:
+    type: string
+    description: Same level as assesment.level
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time
+required:
+  - id
+  - assesment
+  - score
+  - strategy
+  - level

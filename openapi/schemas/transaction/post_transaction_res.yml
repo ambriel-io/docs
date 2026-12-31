@@ -1,0 +1,56 @@
+type: object
+properties:
+  success:
+    type: boolean
+    example: true
+  state:
+    type: string
+    enum:
+      - Approve
+      - Review
+      - Decline
+    description: "Decision derived from the summed rule score against organization thresholds"
+    example: "Approve"
+  score:
+    type: integer
+    example: 64
+    description: "Sum of matched rule scores"
+  appliedRules:
+    type: array
+    items:
+      type: object
+      properties:
+        code:
+          type: string
+          example: "BI4969"
+        name:
+          type: string
+          example: "Card Country AF,AD"
+        operation:
+          type: string
+          description: "Rule action type (score, list, state)"
+          example: "score"
+        category:
+          type: string
+          example: "bin"
+        score:
+          type: integer
+          example: 30
+        actionValue:
+          type: string
+          example: "30"
+        actionKey:
+          type: string
+          example: "customer.email"
+  responseTime:
+    type: integer
+    example: 233
+    description: "Total request duration in milliseconds"
+  calculationTime:
+    type: integer
+    example: 180
+    description: "Rule evaluation duration in milliseconds"
+  checkedRules:
+    type: integer
+    example: 24
+    description: "Number of active rules matching the transaction type that were evaluated"

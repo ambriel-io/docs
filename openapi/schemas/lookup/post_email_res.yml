@@ -1,0 +1,135 @@
+type: object
+properties:
+  breaches:
+    type: object
+    properties:
+      list:
+        type: array
+        items:
+          type: object
+          properties:
+            name:
+              type: string
+              example: "Collection-1"
+        example:
+          - name: "ReadNovel"
+          - name: "Neopets"
+          - name: "ShareThis"
+          - name: "Imesh"
+          - name: "Youku"
+          - name: "Adobe"
+          - name: "LinkedIn"
+          - name: "Twitter-Scraped"
+      numberOfBreaches:
+        type: integer
+        example: 8
+  domain:
+    type: object
+    properties:
+      created:
+        type: string
+        format: date-time
+        example: "1991-05-02T04:00:00Z"
+      free:
+        type: boolean
+        example: false
+      custom:
+        type: boolean
+        example: true
+      forwarding:
+        type: boolean
+        example: false
+      disposable:
+        type: boolean
+        example: false
+      dmarcEnforced:
+        type: boolean
+        example: true
+      domain:
+        type: string
+        example: "MICROSOFT.COM"
+      registered:
+        type: boolean
+        example: true
+      updated:
+        type: string
+        format: date-time
+        example: "2025-04-01T12:38:29Z"
+      expires:
+        type: string
+        format: date-time
+        example: "2026-05-03T04:00:00Z"
+      registeredTo:
+        type: string
+        example: ""
+      registrarName:
+        type: string
+        example: "MarkMonitor Inc."
+      spfStrict:
+        type: boolean
+        example: true
+      suspiciousTld:
+        type: boolean
+        example: false
+      tld:
+        type: string
+        example: "com"
+      validMx:
+        type: boolean
+        example: true
+      websiteExists:
+        type: boolean
+        example: false
+      isProhibited:
+        type: boolean
+        example: true
+  email:
+    type: string
+    example: "sam@microsoft.com"
+  spamCheck:
+    type: object
+  stringAnalysis:
+    type: object
+    properties:
+      string:
+        type: string
+        example: "sam@microsoft.com"
+      countOfAlphanumericCharacters:
+        type: integer
+        example: 15
+      countOfNonAlphanumericCharacters:
+        type: integer
+        example: 2
+      countOfVowels:
+        type: integer
+        example: 5
+      countOfConsonants:
+        type: integer
+        example: 10
+      countOfPlusCharacters:
+        type: integer
+        example: 0
+      countOfDotCharacters:
+        type: integer
+        example: 1
+      countOfNumbers:
+        type: integer
+        example: 0
+      countOfNumbersInARow:
+        type: integer
+        example: 0
+      countOfCapitalLetters:
+        type: integer
+        example: 0
+      length:
+        type: integer
+        example: 17
+      vowelRatio:
+        type: number
+        example: 0.29
+      consonantRatio:
+        type: number
+        example: 0.59
+      nonAlphanumericRatio:
+        type: number
+        example: 0.12

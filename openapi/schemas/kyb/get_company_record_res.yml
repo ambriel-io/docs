@@ -1,0 +1,35 @@
+type: object
+description: Stored company record with normalized profile in `data`. May be `null` when no company is found depending on the market source.
+properties:
+  id:
+    type: number
+    description: Company record identifier (also sent as company_id in webhooks)
+  name:
+    type: string
+  tradeName:
+    type: string
+    nullable: true
+  companyNumber:
+    type: string
+    nullable: true
+  vatNumber:
+    type: string
+    nullable: true
+  countryCode:
+    type: string
+  status:
+    type: string
+    nullable: true
+  organizationId:
+    type: number
+    nullable: true
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time
+  data:
+    type: object
+    description: Normalized CompanyData profile (identity, address, activities, officers, UBOs, financials, documents, establishments, publications, contacts). Fields vary by market.
+    additionalProperties: true

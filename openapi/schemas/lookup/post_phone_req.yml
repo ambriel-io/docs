@@ -1,0 +1,11 @@
+type: object
+properties:
+  phone:
+    type: string
+    example: "+8615517162265"
+  dry_run:
+    type: boolean
+    default: false
+    description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+required:
+  - phone

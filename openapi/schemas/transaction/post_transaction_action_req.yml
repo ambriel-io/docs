@@ -1,0 +1,90 @@
+type: object
+description: >
+  A follow-up action on an existing transaction (refund, chargeback, reversal,
+  transfer, fee, etc.). One action can affect multiple customers and merchants;
+  each entry is counted separately by velocity rules. For a multi-customer
+  transfer, set each customer's type (sender transfer_out, receiver
+  transfer_in).
+properties:
+  name:
+    type: string
+    description: "Human-readable name for the action"
+    example: "Int. Purchase"
+    nullable: true
+  amount:
+    type: number
+    description: "The amount of the transaction action"
+    example: 100
+  currency:
+    type: string
+    description: "ISO 4217 currency code, e.g. USD, EUR, JPY"
+    example: "USD"
+    maxLength: 3
+    nullable: false
+  type:
+    $ref: "#/components/schemas/transactionActionType"
+  customer:
+    type: array
+    description: >
+      Customers affected by this action. Each entry is counted separately for
+      that customer's velocity rules. If `type` is omitted, the top-level
+      action type is used; for a multi-customer transfer set `type` on each
+      entry (sender `transfer_out`, receiver `transfer_in`).
+    items:
+      type: object
+      properties:
+        customerId:
+          type: string
+          description: "Customer id on your end"
+        amount:
+          type: number
+        currency:
+          type: string
+          maxLength: 3
+          nullable: true
+          description: "Defaults to the top-level action currency"
+        day:
+          type: string
+          format: date
+          nullable: true
+          description: "Occurred date override (YYYY-MM-DD); defaults to now"
+        type:
+          $ref: "#/components/schemas/transactionActionType"
+      required:
+        - customerId
+        - amount
+
+  merchant:
+    type: array
+    description: >
+      Merchant entries affected by this action. When `type` is omitted, the
+      merchant row uses the counterparty of the primary customer type
+      (transfer_in <-> transfer_out, trade_buy <-> trade_sell, credit <-> debit;
+      lifecycle actions such as purchase/refund/reversal/chargeback mirror).
+      If `merchantId` is omitted, the transaction's merchant is used.
+    items:
+      type: object
+      properties:
+        merchantId:
+          type: string
+          nullable: true
+        amount:
+          type: number
+        currency:
+          type: string
+          maxLength: 3
+          nullable: true
+        day:
+          type: string
+          format: date
+          nullable: true
+        type:
+          $ref: "#/components/schemas/transactionActionType"
+      required:
+        - amount
+  dry_run:
+    type: boolean
+    default: false
+    description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+required:
+  - amount

@@ -1,0 +1,46 @@
+type: object
+properties:
+  id:
+    type: integer
+    example: 42
+  organization_id:
+    type: integer
+    example: 1
+  transaction_id:
+    type: string
+    example: "Test123123"
+  score:
+    type: integer
+    example: 64
+  state:
+    type: string
+    enum:
+      - Approve
+      - Review
+      - Decline
+    example: "Approve"
+  label:
+    type: string
+    nullable: true
+  amount:
+    type: number
+    example: 1000.33
+  currency:
+    type: string
+    example: "USD"
+  type:
+    $ref: "#/components/schemas/transactionType"
+  payload:
+    type: object
+    description: "Original scoring request payload"
+  response:
+    type: object
+    description: "Stored decision response including applied rules and velocity contexts"
+  rule_version_ids:
+    type: array
+    items:
+      type: integer
+    description: "Rule versions used for the latest evaluation"
+  response_time:
+    type: integer
+    example: 233

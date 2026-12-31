@@ -1,0 +1,11 @@
+type: object
+properties:
+  email:
+    type: string
+    example: "sam@microsoft.com"
+  dry_run:
+    type: boolean
+    default: false
+    description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+required:
+  - email

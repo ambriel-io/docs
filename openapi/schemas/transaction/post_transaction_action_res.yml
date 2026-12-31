@@ -1,0 +1,36 @@
+type: object
+properties:
+  id:
+    type: integer
+    example: 12
+    description: "Action id"
+  transaction_id:
+    type: integer
+    example: 42
+    description: "Transaction id"
+  type:
+    $ref: "#/components/schemas/transactionActionType"
+  name:
+    type: string
+    description: "Human-readable action name"
+    example: "Purchase"
+    nullable: true
+  amount:
+    type: number
+    description: "The amount of the transaction action"
+    example: 100
+  currency:
+    type: string
+    description: "ISO 4217 currency code, e.g. USD, EUR, JPY"
+    example: "USD"
+    maxLength: 3
+    nullable: false
+  category:
+    type: string
+    nullable: true
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time

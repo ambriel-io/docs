@@ -1,0 +1,38 @@
+type: object
+properties:
+  cardBin:
+    type: string
+    example: "411111"
+  maskedNumber:
+    type: string
+    example: "************1111"
+  bankName:
+    type: string
+    example: "JPMorgan Chase Bank NA"
+  brand:
+    type: string
+    example: "Visa"
+  type:
+    type: string
+    example: "Credit"
+  category:
+    type: string
+    example: "Classic"
+  country:
+    type: string
+    example: "United States"
+  countryCode:
+    type: string
+    example: "US"
+  bankWebsite:
+    type: string
+    example: "https://www.chase.com"
+  bankPhone:
+    type: string
+    example: "+1 800 935 9935"
+  binValid:
+    type: boolean
+    example: true
+  cardIssuer:
+    type: string
+    example: "JPMorgan Chase Bank NA"

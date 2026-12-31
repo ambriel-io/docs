@@ -1,0 +1,13 @@
+type: object
+properties:
+  success:
+    type: boolean
+    description: Indicates whether the request was successful
+  url:
+    type: string
+    description: Signed URL to download the assessment report (only on success)
+    nullable: true
+  message:
+    type: string
+    description: Status message (e.g. when report is still being generated)
+    nullable: true

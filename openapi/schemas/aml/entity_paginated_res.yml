@@ -1,0 +1,36 @@
+type: object
+properties:
+  meta:
+    type: object
+    properties:
+      total:
+        type: integer
+        example: 2
+      perPage:
+        type: integer
+        example: 1
+      currentPage:
+        type: integer
+        example: 1
+      lastPage:
+        type: integer
+        example: 2
+      firstPage:
+        type: integer
+        example: 1
+      firstPageUrl:
+        type: string
+        example: "/?page=1"
+      lastPageUrl:
+        type: string
+        example: "/?page=2"
+      nextPageUrl:
+        type: string
+        example: "/?page=2"
+      previousPageUrl:
+        type: string
+        nullable: true
+  data:
+    type: array
+    items:
+      $ref: './entity_single_res.yml'

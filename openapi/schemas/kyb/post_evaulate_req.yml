@@ -1,0 +1,74 @@
+type: object
+properties:
+  companyNumber:
+    type: string
+    description: Official company registration number (or US CIK). Must be a registration number, not a tax number.
+  countryCode:
+    type: string
+    description: ISO-style market code of the company registration
+    enum:
+      - RO
+      - US
+      - FR
+      - DE
+      - GB
+      - UK
+      - BE
+      - NL
+      - ES
+      - LU
+  parameters:
+    type: object
+    description: Optional parameters for the evaluation
+    properties:
+      categories:
+        type: array
+        description: Reserved for forward compatibility. Accepted and echoed back, but the current engine evaluates all active policies.
+        items:
+          type: string
+          enum:
+            - ownership
+            - jurisdiction
+            - financial
+            - operational
+            - reputation
+            - aml_sanctions
+            - other
+      jurisdictions:
+        type: array
+        description: Reserved for forward compatibility. Profile IDs must exist, but the current engine does not filter policies by them.
+        items:
+          type: number
+      verify:
+        type: object
+        description: Reserved for forward compatibility. Accepted but verification similarity checks are not computed yet.
+        properties:
+          companyName:
+            type: string
+          companyTin:
+            type: string
+          companyRegistrationNumber:
+            type: string
+          companyRegistrationDate:
+            type: string
+          administrator:
+            type: string
+          administratorDob:
+            type: string
+      strategy:
+        type: string
+        description: Risk score calculation strategy. Defaults to the organization's saved default strategy when omitted. The chosen strategy must have saved settings in Organization → Risk Assessment.
+        enum:
+          - SUM_OF_RISK_SCORES
+          - NORMALIZED_SCORE
+          - MAX_RISK_WINS
+      forceReportGenerate:
+        type: boolean
+        description: When true, requests asynchronous generation of the PDF assessment report. Poll GET /v1/kyb/assessment/{id}/report until it returns 200.
+  dry_run:
+    type: boolean
+    default: false
+    description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+required:
+  - companyNumber
+  - countryCode

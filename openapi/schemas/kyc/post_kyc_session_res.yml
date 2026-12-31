@@ -1,0 +1,35 @@
+type: object
+properties:
+  session_id:
+    type: string
+    example: "0d6f0a1c-9f3e-4f4c-a1a2-123456789abc"
+    description: "KYC session identifier"
+  url:
+    type: string
+    format: uri
+    example: "https://id.ambriel.io/session/0d6f0a1c-9f3e-4f4c-a1a2-123456789abc"
+    description: "Hosted verification URL to send the applicant to"
+  expires_at:
+    type: string
+    format: date-time
+    example: "2026-12-22T13:00:00.000Z"
+    description: "Session expiry time"
+  applicant:
+    type: object
+    properties:
+      id:
+        type: string
+        example: "8a7d1e2b-1234-4c5d-9e6f-123456789abc"
+      provider_applicant_id:
+        type: string
+        nullable: true
+        example: "customer-12345"
+      status:
+        type: string
+        example: "PENDING"
+      first_name:
+        type: string
+        example: "Jane"
+      last_name:
+        type: string
+        example: "Doe"

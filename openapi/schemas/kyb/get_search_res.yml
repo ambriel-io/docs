@@ -1,0 +1,66 @@
+type: object
+properties:
+  meta:
+    type: object
+    properties:
+      total:
+        type: number
+      perPage:
+        type: number
+      currentPage:
+        type: number
+      lastPage:
+        type: number
+      firstPage:
+        type: number
+      firstPageUrl:
+        type: string
+      lastPageUrl:
+        type: string
+      nextPageUrl:
+        type: string
+        nullable: true
+      previousPageUrl:
+        type: string
+        nullable: true
+    required:
+      - total
+      - perPage
+      - currentPage
+  data:
+    type: array
+    items:
+      type: object
+      properties:
+        id:
+          description: Company ID
+        name:
+          type: string
+          description: Company name
+        countryCode:
+          type: string
+          description: ISO country code
+        companyNumber:
+          type: string
+          description: Official company registration number
+        taxNumber:
+          type: string
+          description: VAT or tax identification number
+        legalForm:
+          type: string
+          description: Legal form of the company
+        tradeName:
+          type: string
+          description: Trading name of the company
+        dateFounded:
+          type: string
+          description: Date the company was founded
+        status:
+          type: string
+          description: Current status of the company
+      required:
+        - name
+        - countryCode
+required:
+  - meta
+  - data

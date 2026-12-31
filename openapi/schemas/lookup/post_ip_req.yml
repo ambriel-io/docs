@@ -1,0 +1,11 @@
+type: object
+properties:
+  ip:
+    type: string
+    example: "8.8.8.8"
+  dry_run:
+    type: boolean
+    default: false
+    description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+required:
+  - ip

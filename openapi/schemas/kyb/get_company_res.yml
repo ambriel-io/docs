@@ -1,0 +1,355 @@
+type: object
+properties:
+  name:
+    type: string
+  tradeName:
+    type: string
+  taxNumber:
+    type: string
+  companyNumber:
+    type: string
+  countryCode:
+    type: string
+  country:
+    type: string
+  state:
+    type: string
+  acronym:
+    type: string
+  legalFormCode:
+    type: string
+  localLegalFormCode:
+    type: string
+  localLegalFormName:
+    type: string
+  type:
+    type: string
+  activities:
+    type: array
+    items:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+  fieldsOfActivity:
+    type: array
+    items:
+      type: string
+  localActivities:
+    type: array
+    items:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        classification:
+          type: string
+  dateOfCreation:
+    type: string
+  status:
+    type: string
+  dateOfCessation:
+    type: string
+  workforce:
+    type: number
+  workforceRange:
+    type: string
+  headOffice:
+    type: object
+    properties:
+      addressLine1:
+        type: string
+      addressLine2:
+        type: string
+      postalCode:
+        type: string
+      city:
+        type: string
+      country:
+        type: string
+      countryCode:
+        type: string
+  commercialRegisterRegistrationStatus:
+    type: string
+  commercialRegisterRegistrationLocation:
+    type: string
+  commercialRegisterRegistrationDate:
+    type: string
+  commercialRegisterCessationDate:
+    type: string
+  shareCapital:
+    type: number
+  shareCapitalCurrency:
+    type: string
+  fiscalYearEnd:
+    type: string
+  nextFiscalYearEnd:
+    type: string
+  officers:
+    type: array
+    items:
+      type: object
+      properties:
+        type:
+          type: string
+        role:
+          type: string
+        mention:
+          type: string
+        dateOfAppointment:
+          type: string
+        lastName:
+          type: string
+        firstName:
+          type: string
+        gender:
+          type: string
+        dateOfBirth:
+          type: string
+        birthYear:
+          type: number
+        dateOfBirthFormat:
+          type: string
+        nationality:
+          type: string
+        nationalityCode:
+          type: string
+        companyName:
+          type: string
+        companyNumber:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        postalCode:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+        countryCode:
+          type: string
+        companies:
+          type: array
+          items:
+            type: object
+            properties:
+              companyNumber:
+                type: string
+              name:
+                type: string
+  ubos:
+    type: array
+    items:
+      type: object
+      properties:
+        type:
+          type: string
+        role:
+          type: string
+        mention:
+          type: string
+        dateOfAppointment:
+          type: string
+        lastName:
+          type: string
+        firstName:
+          type: string
+        gender:
+          type: string
+        dateOfBirth:
+          type: string
+        dateOfBirthFormat:
+          type: string
+        birthYear:
+          type: number
+        nationality:
+          type: string
+        nationalityCode:
+          type: string
+        companyName:
+          type: string
+        companyNumber:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        postalCode:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+        countryCode:
+          type: string
+        companies:
+          type: array
+          items:
+            type: object
+            properties:
+              companyNumber:
+                type: string
+              name:
+                type: string
+        percentageOfShares:
+          type: number
+          nullable: true
+        votingPercentage:
+          type: number
+          nullable: true
+  financials:
+    type: array
+    items:
+      type: object
+      properties:
+        type:
+          type: string
+        year:
+          type: number
+        financialsStartDate:
+          type: string
+        financialsEndDate:
+          type: string
+        depositDate:
+          type: string
+        currency:
+          type: string
+        availability:
+          type: string
+        ratios:
+          type: object
+        relatedDocuments:
+          type: array
+          items:
+            type: object
+  documents:
+    type: array
+    items:
+      type: object
+      properties:
+        type:
+          type: string
+        date:
+          type: string
+        fileAvailable:
+          type: boolean
+        description:
+          type: string
+        fileToken:
+          type: string
+        fileFormat:
+          type: string
+  certificates:
+    type: array
+    items:
+      type: object
+      properties:
+        type:
+          type: string
+        date:
+          type: string
+        fileAvailable:
+          type: boolean
+        description:
+          type: string
+        fileToken:
+          type: string
+        fileFormat:
+          type: string
+  publications:
+    type: array
+    items:
+      type: object
+      properties:
+        mentions:
+          type: array
+          items:
+            type: string
+        type:
+          type: string
+        date:
+          type: string
+        source:
+          type: string
+        content:
+          type: string
+        fileToken:
+          type: string
+        language:
+          type: string
+        id:
+          type: string
+        link:
+          type: string
+        company:
+          type: object
+  establishments:
+    type: array
+    items:
+      type: object
+      properties:
+        number:
+          type: string
+        name:
+          type: string
+        tradeName:
+          type: string
+        acronym:
+          type: string
+        activities:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              name:
+                type: string
+        fieldsOfActivity:
+          type: array
+          items:
+            type: string
+        localActivities:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              name:
+                type: string
+              classification:
+                type: string
+        dateOfCreation:
+          type: string
+        status:
+          type: string
+        dateOfCessation:
+          type: string
+        addressLine1:
+          type: string
+        addressLine2:
+          type: string
+        postalCode:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+        countryCode:
+          type: string
+  contacts:
+    type: array
+    items:
+      type: object
+      properties:
+        type:
+          type: string
+        value:
+          type: string

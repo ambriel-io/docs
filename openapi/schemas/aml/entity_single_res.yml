@@ -1,0 +1,48 @@
+type: object
+properties:
+  entityId:
+    type: string
+    example: "123"
+  schema:
+    type: string
+    example: "Person"
+  name:
+    type: string
+    example: "John Doe"
+  phone:
+    type: string
+    example: "+15644045220"
+    nullable: true
+  address:
+    type: string
+    nullable: true
+  email:
+    type: string
+    nullable: true
+  country:
+    type: string
+    nullable: true
+  city:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+  dob:
+    type: string
+    nullable: true
+  monitor:
+    type: boolean
+    example: false
+  lastScanAt:
+    type: string
+    format: date-time
+    nullable: true
+  createdAt:
+    type: string
+    format: date-time
+    example: "2025-07-03T07:15:08.000+00:00"
+  updatedAt:
+    type: string
+    format: date-time
+    example: "2025-07-03T07:15:08.000+00:00"

@@ -1,0 +1,28 @@
+type: object
+properties:
+  schema:
+    type: string
+    description: could be Person or Company
+    required: true
+    enum:
+      - Person
+      - Company
+  name:
+    type: string
+    required: true
+  country:
+    type: string
+    nullable: true
+    description: "nationality for natural person, Alpha2 country code"
+    example: "US"
+  dob:
+    type: string
+    nullable: true
+    description: "YYYY-MM-DD format"
+  dry_run:
+    type: boolean
+    default: false
+    description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+required:
+  - schema
+  - name

@@ -1,0 +1,78 @@
+type: object
+properties:
+  ip:
+    type: string
+    example: "8.8.8.8"
+  security:
+    type: object
+    properties:
+      vpn:
+        type: boolean
+        example: false
+      proxy:
+        type: boolean
+        example: false
+      tor:
+        type: boolean
+        example: false
+      relay:
+        type: boolean
+        example: false
+      blacklists:
+        type: array
+        items:
+          type: string
+  location:
+    type: object
+    properties:
+      city:
+        type: string
+        example: ""
+      region:
+        type: string
+        example: ""
+      country:
+        type: string
+        example: "United States"
+      continent:
+        type: string
+        example: "North America"
+      regionCode:
+        type: string
+        example: ""
+      countryCode:
+        type: string
+        example: "US"
+      continentCode:
+        type: string
+        example: "NA"
+      latitude:
+        type: string
+        example: "37.7510"
+      longitude:
+        type: string
+        example: "-97.8220"
+      timeZone:
+        type: string
+        example: "America/Chicago"
+      localeCode:
+        type: string
+        example: "en"
+      metroCode:
+        type: string
+        example: ""
+      isInEuropeanUnion:
+        type: boolean
+        example: false
+  network:
+    type: object
+    properties:
+      network:
+        type: string
+        example: "8.8.8.0/24"
+      autonomousSystemNumber:
+        type: string
+        example: "AS15169"
+      autonomousSystemOrganization:
+        type: string
+        example: "GOOGLE"

@@ -1,0 +1,44 @@
+type: object
+properties:
+  entityId:
+    type: string
+    description: The identifier on you end.
+  schema:
+    type: string
+    description: could be Person or Company
+    enum:
+      - Person
+      - Company
+  name:
+    type: string
+  phone:
+    type: string
+    nullable: true
+  address:
+    type: string
+    nullable: true
+  email:
+    type: string
+    nullable: true
+  country:
+    type: string
+    nullable: true
+  city:
+    type: string
+    nullable: true
+  state:
+    type: string
+    nullable: true
+  dob:
+    type: string
+    nullable: true
+  monitor:
+    type: boolean
+  dry_run:
+    type: boolean
+    default: false
+    description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+required:
+  - entityId
+  - schema
+  - name

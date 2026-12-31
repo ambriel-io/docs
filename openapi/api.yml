@@ -1,0 +1,996 @@
+openapi: 3.0.0
+info:
+  title: Ambriel API
+  description: API for Ambriel services
+  version: 1.0.0
+servers:
+  - url: https://api.ambriel.io
+    description: "Production"
+tags:
+  - name: Fraud
+    description: Transaction (Scoring Engine) Endpoints with rolling-window velocity rules
+    x-displayName: Fraud
+  - name: Kyc
+    description: Hosted KYC verification sessions
+    x-displayName: KYC
+  - name: Kyb
+    description: Business verification (KYB) company lookup, risk evaluation and assessment reports
+    x-displayName: KYB
+  - name: Lookup Api
+    description: Lookup Endpoints
+    x-displayName: Lookup Api
+  - name: Aml
+    description: AML Compliance
+    x-displayName: Aml Compliance
+components:
+  schemas:
+    transactionType:
+      type: string
+      example: "order"
+      description: "this will be used for rule types to apply. default is order"
+      default: order
+      enum:
+        - order
+        - transaction
+        - login
+    transactionActionType:
+      type: string
+      example: "purchase"
+      default: purchase
+      description: >
+        Transaction action type. All values are supported by customer and
+        merchant velocity rules. Directional actions flip for the merchant side
+        (transfer_in <-> transfer_out, trade_buy <-> trade_sell,
+        credit <-> debit); lifecycle actions such as purchase, refund, reversal
+        and chargeback apply the same to both sides.
+      enum:
+        - purchase
+        - refund
+        - transfer_in
+        - transfer_out
+        - topup
+        - withdrawal
+        - card_payment
+        - wallet_payment
+        - internal_adjustment
+        - fee
+        - chargeback
+        - reversal
+        - credit
+        - debit
+        - trade_buy
+        - trade_sell
+    Rule:
+      type: object
+      description: A rule that was evaluated during risk assessment
+      properties:
+        code:
+          type: string
+          description: Unique rule code
+        name:
+          type: string
+          description: Human-readable rule name
+        score:
+          type: number
+          description: Base rule score (impact × likelihood × weight)
+        category:
+          type: string
+          nullable: true
+          description: Rule category key (ownership, jurisdiction, financial, operational, reputation, aml_sanctions, other)
+        likelihood:
+          type: number
+          description: Likelihood value (1-5)
+        impact:
+          type: number
+          description: Impact value (1-5)
+        weight:
+          type: number
+          description: Rule weight configured on the policy (>= 1)
+  parameters:
+    api-key:
+      in: header
+      name: x-api-key
+      schema:
+        type: string
+      required: true
+    id-in-path:
+      in: path
+      name: id
+      required: true
+      description: could be order/transfer/cart identified on your end
+      schema:
+        type: string
+    paginate-per-page:
+      in: query
+      name: perPage
+      required: false
+      description: default 20
+      schema:
+        type: number
+    paginate-page:
+      in: query
+      name: page
+      required: false
+      description: default 1
+      schema:
+        type: number
+
+paths:
+  /v1/transactions:
+    post:
+      operationId: scoring
+      x-displayName: Score a Transaction
+      summary: Score a Transaction
+      description: >
+        Score a transaction against your active fraud rules. Returns the
+        summed score, decision (Approve, Review, Decline), applied rules and
+        timing information. Customer and merchant velocity rules are evaluated
+        automatically using recent transaction history.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/transaction/post_transaction_req.yml"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/transaction/post_transaction_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Fraud
+  /v1/transactions/:id:
+    get:
+      operationId: getTransaction
+      x-displayName: Get Transaction Details
+      summary: Get transaction details
+      description: Retrieve the stored transaction, payload, decision response and rule information.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - $ref: "#/components/parameters/id-in-path"
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/transaction/get_transaction_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+
+      tags:
+        - Fraud
+  /v1/transactions/:id/actions:
+    post:
+      operationId: transactionAction
+      x-displayName: Transaction Action
+      summary: Transaction action
+      description: >
+        Record a follow-up action on an existing transaction (refund,
+        chargeback, reversal, transfer, fee, etc.). One action can include
+        multiple customers and merchants; each customer and merchant is counted
+        separately by velocity rules. For a multi-customer transfer set each
+        customer's type (sender transfer_out, receiver transfer_in). Merchant
+        entries without an explicit type use the opposite action of the main
+        customer entry.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - $ref: "#/components/parameters/id-in-path"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/transaction/post_transaction_action_req.yml"
+        required: true
+
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/transaction/post_transaction_action_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+
+      tags:
+        - Fraud
+
+  /v1/kyc/workflows:
+    get:
+      operationId: listKycWorkflows
+      x-displayName: List KYC Workflows
+      summary: List KYC workflows
+      description: >
+        List the active KYC workflows available to your organization. Use a
+        workflow's id as `workflow_id` when creating a KYC session.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyc/get_kyc_workflows_res.yml"
+        401:
+          description: Authorization Error
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Kyc
+
+  /v1/kyc/sessions/:id:
+    get:
+      operationId: getKycSession
+      x-displayName: Get KYC Session
+      summary: Get KYC session status and result
+      description: >
+        Retrieve the status, applicant result and workflow step outcomes for a
+        KYC session. Use this after sending the applicant to the hosted URL to
+        check whether verification is still active, approved (COMPLETED), needs
+        review (REVIEW) or was rejected (REJECTED).
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: id
+          in: path
+          required: true
+          description: KYC session id returned when creating the session
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyc/get_kyc_session_res.yml"
+        401:
+          description: Authorization Error
+        404:
+          description: Session not found
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Kyc
+
+  /v1/kyc/sessions:
+    post:
+      operationId: createKycSession
+      x-displayName: Create KYC Session
+      summary: Create a KYC verification session
+      description: >
+        Create a hosted KYC verification session for an applicant and return
+        the session URL to send the applicant to. The hosted verification flow
+        and its SDK authentication are handled by Ambriel.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/kyc/post_kyc_session_req.yml"
+        required: true
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyc/post_kyc_session_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Kyc
+
+  /v1/kyb/search:
+    get:
+      operationId: 01SearchCompany
+      x-displayName: Search Company
+      summary: Search for a company
+      description: >
+        Search for companies by name, trade name, registration number or tax number
+        in one supported market. Returns paginated candidates. For US companies the
+        term may also be a CIK, ticker symbol or EIN.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: countryCode
+          in: query
+          required: true
+          description: Market country code (uppercase)
+          schema:
+            type: string
+            enum:
+              - RO
+              - US
+              - FR
+              - DE
+              - GB
+              - UK
+              - BE
+              - NL
+              - ES
+              - LU
+        - name: term
+          in: query
+          required: true
+          description: Search term (1–55 characters) — company name, trade name, registration number, tax number, or US CIK/ticker/EIN
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 55
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination (default 1)
+          schema:
+            type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyb/get_search_res.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        403:
+          description: Forbidden
+        404:
+          description: No company found (some market sources signal no match as not found)
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Kyb
+  /v1/kyb/company/:countryCode/number/:value:
+    get:
+      operationId: 02GetCompanyByNumber
+      x-displayName: Get Company by Company Number
+      summary: Get company by registration number
+      description: >
+        Retrieve the normalized company profile using the market country code and
+        registration number (or US CIK, normalized to 10 digits). Path values must be
+        URL-encoded (for example J40%2F1234%2F2020). Stored profiles are reused across
+        lookups and evaluations.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: countryCode
+          in: path
+          required: true
+          description: Market country code
+          schema:
+            type: string
+            enum:
+              - RO
+              - US
+              - FR
+              - DE
+              - GB
+              - UK
+              - BE
+              - NL
+              - ES
+              - LU
+        - name: value
+          in: path
+          required: true
+          description: Company registration number (or US CIK); URL-encode slashes and special characters
+          schema:
+            type: string
+      responses:
+        200:
+          description: Company record with normalized profile in data (or null when not found)
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyb/get_company_record_res.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        403:
+          description: Forbidden
+        "5XX":
+          description: Unexpected error or upstream market failure.
+      tags:
+        - Kyb
+  /v1/kyb/company/:countryCode/tax/:value:
+    get:
+      operationId: 03GetCompanyByVat
+      x-displayName: Get Company by Tax Number
+      summary: Get company by tax number
+      description: >
+        Retrieve a company profile by tax/VAT number. Supported for Romania (TIN) and
+        best-effort for United States (EIN via search). Other markets do not support tax
+        lookup yet; use the registration number endpoint instead.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: countryCode
+          in: path
+          required: true
+          description: Market country code (RO supported; US best-effort)
+          schema:
+            type: string
+            enum:
+              - RO
+              - US
+              - FR
+              - DE
+              - GB
+              - UK
+              - BE
+              - NL
+              - ES
+              - LU
+        - name: value
+          in: path
+          required: true
+          description: Tax / VAT / EIN number; URL-encode special characters
+          schema:
+            type: string
+      responses:
+        200:
+          description: Normalized company profile (CompanyData) or null when not found
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyb/get_company_res.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        403:
+          description: Forbidden
+        "5XX":
+          description: Unexpected error, upstream failure or unsupported market for tax lookup.
+      tags:
+        - Kyb
+  /v1/kyb/evaluate:
+    post:
+      operationId: 04Evaluate
+      x-displayName: Evaluate Company Risk
+      summary: Evaluate company risk
+      description: >
+        Run all active KYB policies against the company, screen the company and its
+        officers/UBOs, calculate the score with the selected strategy and store an
+        immutable assessment snapshot. Each call creates a new assessment and may emit
+        kyb.report and kyb.high_risk webhook events. Set forceReportGenerate to request
+        asynchronous PDF generation.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/kyb/post_evaulate_req.yml"
+      responses:
+        200:
+          description: Assessment created
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyb/post_evaulate_res.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        403:
+          description: Forbidden
+        404:
+          description: Company not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Company not found
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        "5XX":
+          description: Unexpected error, missing strategy settings or upstream failure.
+      tags:
+        - Kyb
+  /v1/kyb/assessment/:id/report:
+    get:
+      operationId: 05GetAssessmentReport
+      x-displayName: Get Assessment Report
+      summary: Get Assessment Report
+      description: >
+        Returns a signed URL to download the assessment PDF report if one has been
+        generated. If no report exists yet, returns 202 with a "Report is being
+        generated" message. This endpoint does not start generation: request it by
+        evaluating with parameters.forceReportGenerate=true or by using Download Report
+        in the dashboard. Signed URLs expire after 1 hour.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: id
+          in: path
+          required: true
+          description: Assessment ID
+          schema:
+            type: number
+      responses:
+        200:
+          description: Report is available
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyb/get_assessment_report_res.yml"
+              example:
+                success: true
+                url: "https://storage.example.com/kyb/reports/assessment-42.pdf?signature=abc123"
+        202:
+          description: Report has not been generated yet
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyb/get_assessment_report_res.yml"
+              example:
+                success: false
+                message: "Report is being generated"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        403:
+          description: Forbidden
+        404:
+          description: Assessment not found in your organization
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/kyb/get_assessment_report_res.yml"
+              example:
+                success: false
+                message: "Assessment not found"
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Kyb
+
+  /v1/aml/screen:
+    post:
+      operationId: entityScreen
+      x-displayName: Screen an entity
+      summary: Screen an entity
+      description: look for an entity in sanctions, crime, pep, watchlists.
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/aml/post_entity_screening_req.yml"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/aml/post_entity_screening_res.yml"
+        204:
+          description: No Content
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Aml
+  /v1/aml/entities/:id:
+    get:
+      operationId: getAmlEntity
+      x-displayName: Get Single Entity
+      summary: Get entity details
+      description: Retrieve details of a specific entity
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - $ref: "#/components/parameters/id-in-path"
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/aml/entity_single_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Aml
+    put:
+      operationId: updateAmlEntity
+      x-displayName: Update Single Entity
+      summary: Update entity details
+      description: Update details of a specific entity
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - $ref: "#/components/parameters/id-in-path"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/aml/post_entity_req.yml"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/aml/entity_single_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Aml
+  /v1/aml/entities:
+    get:
+      operationId: getAmlEntities
+      x-displayName: Get Entity Details
+      description: Get All Entities
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - $ref: "#/components/parameters/paginate-page"
+        - $ref: "#/components/parameters/paginate-per-page"
+      responses:
+        200:
+          description: New response
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/aml/entity_paginated_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Aml
+    post:
+      operationId: createAmlEntity
+      x-displayName: Create Entity
+      summary: Create an entity
+      description: Create a new entity for monitoring purposes
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/aml/post_entity_req.yml"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/aml/entity_single_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+
+      tags:
+        - Aml
+
+  /v1/email:
+    post:
+      operationId: checkEmail
+      x-displayName: Check Email Address
+      summary: Check an email address
+      description: '
+        Validate an email address and retrieve information about the email provider.  <span className="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-green-600/20 ring-inset">Paid</span>
+        '
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/lookup/post_email_req.yml"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/lookup/post_email_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+
+      tags:
+        - Lookup Api
+  /v1/phone:
+    post:
+      operationId: checkPhone
+      x-displayName: Check Phone Number
+      summary: Check a phone number
+      description: Validate a phone number and retrieve information about the phone type and provider <span className="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-green-600/20 ring-inset">Paid</span>
+      parameters:
+        - $ref: "#/components/parameters/api-key"
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/lookup/post_phone_req.yml"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/lookup/post_phone_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Lookup Api
+  /v1/ip:
+    post:
+      operationId: checkIp
+      x-displayName: Check Ip Address
+      summary: Check Ip Address
+      description: Validate an IP address <span className="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-green-600/20 ring-inset">Paid</span>
+      parameters:
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/lookup/post_ip_req.yml"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/lookup/post_ip_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Lookup Api
+  /v1/bin:
+    post:
+      operationId: checkBin
+      x-displayName: Get Bin Details
+      summary: Get Bin Details
+      description: Get Bin Details from first 6 or 8 digits <span className="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-green-600/20 ring-inset">Paid</span>
+      parameters:
+        - name: dry_run
+          in: query
+          required: false
+          description: When true, validate and preview the operation without writing data, consuming quota, or triggering side effects.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/lookup/post_bin_req.yml"
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/lookup/post_bin_res.yml"
+        422:
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/_validation_error.yml"
+        401:
+          description: Authorization Error
+        402:
+          description: Payment Required
+        "5XX":
+          description: Unexpected error.
+      tags:
+        - Lookup Api

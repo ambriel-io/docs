@@ -1,0 +1,78 @@
+type: object
+properties:
+  phone:
+    type: string
+    example: "+8615517162265"
+  phoneIsValid:
+    type: boolean
+    example: true
+  type:
+    type: string
+    example: mobile
+  disposable:
+    type: boolean
+    example: true
+  providerCarrierDetails:
+    type: object
+    properties:
+      subscribers:
+        type: string
+        example: "276 150 000 (Q2 2024)"
+      comment:
+        type: string
+        example: "Using GSM-R (Railway)."
+      carrier:
+        type: string
+        example: "China Unicom"
+      country:
+        type: string
+        example: "China"
+      countryCode:
+        type: string
+        example: "CN"
+      gsmBands:
+        type: array
+        items:
+          type: string
+          enum:
+            - "900 (E-GSM)"
+            - "1800 (DCS)"
+      gsmProtocols:
+        type: array
+        items:
+          type: string
+          enum:
+            - EDGE
+            - GPRS
+      mobilePrefix:
+        type: array
+        items:
+          type: string
+          enum:
+            - "130"
+            - "131"
+            - "132"
+            - "145"
+            - "155"
+            - "156"
+            - "166"
+            - "167"
+            - "1704"
+            - "1707"
+            - "1708"
+            - "1709"
+            - "171"
+            - "176"
+            - "185"
+            - "186"
+      carrierCodes:
+        type: array
+        items:
+          type: string
+          enum:
+            - "460"
+            - "01"
+            - "460"
+            - "06"
+            - "460"
+            - "09"

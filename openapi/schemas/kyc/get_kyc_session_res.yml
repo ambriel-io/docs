@@ -1,0 +1,101 @@
+type: object
+properties:
+  id:
+    type: string
+    format: uuid
+    example: "0d6f0a1c-9f3e-4f4c-a1a2-123456789abc"
+    description: "KYC session identifier"
+  status:
+    type: string
+    enum:
+      - ACTIVE
+      - COMPLETED
+      - REVIEW
+      - REJECTED
+      - FAILED
+      - EXPIRED
+      - REVOKED
+    description: >
+      Session status. ACTIVE means the applicant has not finished yet;
+      COMPLETED means approved; REVIEW means manual review is required;
+      REJECTED means declined.
+    example: "COMPLETED"
+  applicant_id:
+    type: string
+    format: uuid
+    example: "8a7d1e2b-1234-4c5d-9e6f-123456789abc"
+  applicant:
+    type: object
+    nullable: true
+    properties:
+      id:
+        type: string
+        format: uuid
+      provider_applicant_id:
+        type: string
+        nullable: true
+        example: "customer-12345"
+      status:
+        type: string
+        enum:
+          - PENDING
+          - ACTIVE
+          - COMPLETED
+          - REVIEW
+          - FAILED
+          - REJECTED
+        example: "COMPLETED"
+      first_name:
+        type: string
+        example: "Jane"
+      last_name:
+        type: string
+        example: "Doe"
+      email:
+        type: string
+        nullable: true
+        example: "jane@example.com"
+  expires_at:
+    type: string
+    format: date-time
+    nullable: true
+  completed_at:
+    type: string
+    format: date-time
+    nullable: true
+    example: "2026-12-22T12:34:56.000Z"
+  created_at:
+    type: string
+    format: date-time
+    nullable: true
+  workflow:
+    type: object
+    nullable: true
+    description: "Workflow progress and step results"
+    properties:
+      current_step_id:
+        type: string
+        nullable: true
+      steps:
+        type: array
+        items:
+          type: object
+          properties:
+            step_id:
+              type: string
+            step_type:
+              type: string
+              example: "liveness_check"
+            status:
+              type: string
+              example: "COMPLETED"
+            retry_count:
+              type: integer
+              example: 0
+            result:
+              type: object
+              nullable: true
+            completed_at:
+              type: string
+              format: date-time
+              nullable: true
